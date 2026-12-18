@@ -1,5 +1,7 @@
 <?php
+require __DIR__ . '/queries.php';
 $onlyBorrowed = ($_GET['borrowed'] ?? '') === '1';
+$books = getBooks($db, $onlyBorrowed);
 $pageTitle = $onlyBorrowed ? 'Взятые книги' : 'Книги';
 require __DIR__ . '/header.php';
 ?>
@@ -26,11 +28,16 @@ require __DIR__ . '/header.php';
             </tr>
         </thead>
         <tbody>
-            <tr><td>1</td><td>Маленький принц</td><td>1943</td><td>Взята</td><td>Иванова</td><td>08.12.2026</td></tr>
-            <?php if (!$onlyBorrowed): ?>
-                <tr><td>2</td><td>Капитанская дочка</td><td>1836</td><td>В наличии</td><td>—</td><td>—</td></tr>
-            <?php endif; ?>
-            <tr><td>3</td><td>Два капитана</td><td>1944</td><td>Взята</td><td>Петров</td><td>10.12.2026</td></tr>
+            <?php foreach ($books as $book): ?>
+                <tr>
+                    <td><?= (int) $book['id'] ?></td>
+                    <td><?= htmlspecialchars($book['title']) ?></td>
+                    <td><?= (int) $book['year'] ?></td>
+                    <td><?= $book['reader_id'] === null ? 'В наличии' : 'Взята' ?></td>
+                    <td><?= htmlspecialchars($book['last_name'] ?? '—') ?></td>
+                    <td><?= htmlspecialchars($book['borrowed_date'] ?? '—') ?></td>
+                </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </div>
